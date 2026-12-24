@@ -23,6 +23,11 @@ const hash = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'
 const csp = `default-src 'none'; script-src ${hash(engine)} ${hash(app)}; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
 const fill = (html, tag, value) => html.replace(`<!--${tag}-->`, () => value);
 let html = rd('web/index.html', 'utf8');
+// Same drawing as assets/logo.svg, with the bar following the page's light or dark colours
+const logo = rd('assets/logo.svg', 'utf8').trim().replace('role="img" aria-label="spillcheck"', 'aria-hidden="true"').replace(/<path fill="#17202b" d="(M\d+ 0h)/, '<path class="bar-shape" d="$1').replace('<path fill="#ffffff"', '<path class="bar-text"');
+if (!logo.includes('bar-shape') || !logo.includes('bar-text')) throw new Error('The logo changed shape, update scripts/build.js');
+html = fill(html, 'LOGO', logo);
+html = fill(html, 'ICON', `data:image/svg+xml,${encodeURIComponent(rd('assets/mark.svg', 'utf8').trim())}`);
 html = fill(html, 'CSP', `<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 html = fill(html, 'STYLE', `<style>${css}</style>`);
 html = fill(html, 'SCRIPTS', `<script id="engine">${engine}</script>\n<script>${app}</script>`);

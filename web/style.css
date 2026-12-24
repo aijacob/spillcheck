@@ -26,9 +26,10 @@ button { font: inherit; color: inherit; }
 
 .top, main, footer { width: min(1180px, 100% - 40px); margin-inline: auto; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 16px 32px; padding: 22px 0; flex-wrap: wrap; }
-.logo { position: relative; font-weight: 800; font-size: 1.5rem; line-height: 1; letter-spacing: -.04em; text-decoration: none; padding-bottom: 14px; }
-.logo svg { position: absolute; left: 0; top: 1.02em; width: 2.06em; fill: none; stroke: var(--red); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-.logo .drip { stroke-width: 5; }
+.logo { display: block; line-height: 0; }
+.logo svg { height: 40px; width: auto; }
+.logo .bar-shape { fill: var(--on-desk); }
+.logo .bar-text { fill: var(--desk); }
 nav { display: flex; gap: 8px 26px; flex-wrap: wrap; font-size: .94rem; }
 .plain { background: none; border: 0; padding: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; cursor: pointer; text-align: left; }
 .plain:hover { text-decoration-thickness: 2px; }

@@ -11,16 +11,14 @@ const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bi
 
 const font = (f) => readFileSync(join(root, 'web/fonts', f)).toString('base64');
 const fonts = `@font-face{font-family:S;src:url(data:font/woff2;base64,${font('schibsted-grotesk.woff2')});font-weight:200 900}@font-face{font-family:T;src:url(data:font/woff2;base64,${font('source-serif-4.woff2')});font-weight:200 900}`;
-const squiggle = '<svg viewBox="0 0 70 26"><g fill="none" stroke="#c8102e" stroke-width="3.2" stroke-linecap="round"><path d="M2 6q4-6 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0"/><path stroke-width="5" d="M46 8v7M46 22.5v.01"/></g></svg>';
-const logo = (size, ink) => `<div style="position:relative;display:inline-block;font:800 ${size}px/1 S;letter-spacing:-.04em;color:${ink};padding-bottom:${size * 0.42}px">spillcheck<div style="position:absolute;left:0;top:${size * 1.02}px;width:${size * 2.06}px">${squiggle}</div></div>`;
-const shot = async (html, w, h, path, transparent) => { const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 }); await p.setContent(`<style>${fonts}*{box-sizing:border-box;margin:0}</style>${html}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path, omitBackground: transparent }); await p.close(); };
+const svg = (f) => readFileSync(join(root, 'assets', f), 'utf8');
+const shot = async (html, w, h, path, transparent) => { const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 }); await p.setContent(`<style>${fonts}*{box-sizing:border-box;margin:0}svg{display:block;width:100%}</style>${html}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path, omitBackground: transparent }); await p.close(); };
 
-await shot(`<div style="padding:14px 20px">${logo(72, '#17202b')}</div>`, 420, 140, `${root}assets/logo.png`, true);
-await shot(`<div style="padding:14px 20px">${logo(72, '#e9eef3')}</div>`, 420, 140, `${root}assets/logo-dark.png`, true);
-const y = (t) => `<span style="background:#ffe45c;padding:.08em .22em">${t}</span>`, k = (n) => `<span style="display:inline-block;background:#17202b;height:1.25em;width:${n}px;vertical-align:-.25em"></span>`;
-await shot(`<div style="width:1280px;height:640px;background:#dfe5ea;color:#17202b;display:flex;padding:72px 0 0 76px;gap:64px;overflow:hidden">
-  <div style="width:610px">${logo(52, '#17202b')}<div style="font:800 74px/1 S;letter-spacing:-.035em;margin-top:58px">See what your file says behind your back.</div><div style="font:400 25px/1.45 S;margin-top:30px;color:#4a5663">Hidden sheets, tracked changes, fake redactions, photo locations. Nothing leaves your device.</div></div>
-  <div style="width:560px;height:660px;background:#fff;padding:52px 48px;font:400 26px/1.85 T;box-shadow:0 20px 50px -20px rgb(23 32 43/.4)"><b style="font:800 24px/1 S">Old Port Solutions</b><br><br>Dear ${y('Tomas Reyes')},<br>Your yearly salary will be ${y('AED 312,000')}, matching the package of ${k(172)} in the same team.<br>Reason for the opening: ${k(300)}</div></div>`, 1280, 640, `${root}docs/social.png`);
+// Social preview, 1280x640: one line a stranger understands at thumbnail size
+await shot(`<div style="width:1280px;height:640px;background:#fff;color:#17202b;position:relative;overflow:hidden">
+  <p style="font:400 104px/1.3 T;letter-spacing:-.02em;padding:62px 72px 0;width:1280px">Your yearly salary<br>will be <span style="background:#ffe45c;padding:0 .3em 0 .14em;margin-left:-.04em">AED 312,000</span></p>
+  <div style="position:absolute;left:1032px;top:193px;width:520px;height:142px;background:#17202b;transform:rotate(-6deg);transform-origin:0 100%"></div>
+  <div style="position:absolute;inset:auto 0 0;height:212px;background:#17202b;color:#fff;display:flex;align-items:center;gap:56px;padding:0 72px"><div style="width:404px;flex:none">${svg('logo-dark.svg')}</div><p style="font:700 40px/1.22 S;letter-spacing:-.02em">See what your file says<br>behind your back.</p></div></div>`, 1280, 640, `${root}docs/social.png`);
 
 // Demo: still frames with their real timing, which compress far better than a screen recording
 const c = await b.newContext({ viewport: { width: 1200, height: 760 }, deviceScaleFactor: 0.8, acceptDownloads: true }), p = await c.newPage(), frames = [];
