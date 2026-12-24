@@ -192,6 +192,7 @@ function pngChunks(b) {
 }
 const PROMPT = /^(parameters|prompt|workflow|invokeai|sd-metadata|dream|generation_data)$/i;
 
+const MAX_TEXT = 1 << 26;
 function scanPng(b, ctx) {
   const { chunks, end } = pngChunks(b), x = {}, prompt = [], text = [];
   let c2pa = false;
@@ -202,8 +203,8 @@ function scanPng(b, ctx) {
       const z = c.data.indexOf(0), key = latin1(c.data, 0, z);
       let val;
       if (c.type === 'tEXt') val = latin1(c.data, z + 1);
-      else if (c.type === 'zTXt') val = latin1(inflate(c.data.subarray(z + 2)));
-      else { const l = c.data.indexOf(0, z + 3), t = c.data.indexOf(0, l + 1); val = utf8(c.data[z + 1] ? inflate(c.data.subarray(t + 1)) : c.data.subarray(t + 1)); }
+      else if (c.type === 'zTXt') val = latin1(inflate(c.data.subarray(z + 2), 0, MAX_TEXT));
+      else { const l = c.data.indexOf(0, z + 3), t = c.data.indexOf(0, l + 1); val = utf8(c.data[z + 1] ? inflate(c.data.subarray(t + 1), 0, MAX_TEXT) : c.data.subarray(t + 1)); }
       if (key === 'XML:com.adobe.xmp') fromXmp(val, x);
       else if (PROMPT.test(key)) prompt.push({ text: snippet(val, 220), where: 'Prompt' });
       else if (/^author$/i.test(key)) x.artist = val;

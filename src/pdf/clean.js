@@ -88,6 +88,7 @@ const FIX = { covered: 'covered-text', camouflaged: 'invisible-text', invisible:
 
 export async function cleanPdf(input, { keep }) {
   const doc = new Doc(input), pages = readPages(doc, { limit: Infinity }), root = doc.root();
+  if (pages.stopped || pages.some((p) => p.truncated)) throw new Error('This PDF has more on its pages than can be cleaned safely');
   let next = Math.max(0, ...doc.xref.keys()) + 1;
   const add = (obj) => { const n = next++; doc.cache.set(n, obj); return new Ref(n, 0); };
   const pack = async (data) => new Stream(new Map([['Filter', Name.of('FlateDecode')]]), await deflate(data));

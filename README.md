@@ -109,7 +109,7 @@ Stops a pull request that adds a leaky document. The recovered text stays out of
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: aijacob/spillcheck@v1.0.1
+- uses: aijacob/spillcheck@v1.0.2
   with:
     path: docs public
 ```
@@ -118,7 +118,7 @@ Or run it before every commit with [pre-commit](https://pre-commit.com):
 
 ```yaml
 - repo: https://github.com/aijacob/spillcheck
-  rev: v1.0.1
+  rev: v1.0.2
   hooks:
     - id: spillcheck
 ```
@@ -179,7 +179,7 @@ No. Content Credentials and AI labels stay in place on purpose. This is a privac
 
 ## How it was tested
 
-54 tests run on every push, on Linux, macOS and Windows. A browser test clicks through the page with real files. The engine was also run over public collections of real and deliberately broken files:
+60 tests run on every push, on Linux, macOS and Windows. A browser test clicks through the page with real files. The engine was also run over public collections of real and deliberately broken files:
 
 | Collection | Files | Result |
 | --- | --- | --- |

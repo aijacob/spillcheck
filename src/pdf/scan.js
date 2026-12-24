@@ -5,6 +5,7 @@ import { underBox } from './peek.js';
 import { indexOf, latin1, snippet, utf8 } from '../bytes.js';
 import { tagText, unescapeXml } from '../xml.js';
 import { scanImage } from '../image.js';
+import { TooBig } from '../inflate.js';
 
 const NOTES = new Set(['Text', 'FreeText', 'Highlight', 'Underline', 'StrikeOut', 'Squiggly', 'Caret', 'Ink', 'Stamp', 'Line', 'Polygon', 'PolyLine', 'Square', 'Circle', 'Popup', 'Sound', 'FileAttachment', 'Redact']);
 const COVERS = new Set(['Square', 'Highlight', 'Stamp', 'FreeText', 'Ink', 'Polygon', 'Line', 'Redact', 'Circle']);
@@ -22,13 +23,17 @@ const offLayers = (doc) => {
   return { off, names };
 };
 
+const MAX_LETTERS = 6e6; // about 2,000 full pages, more does not fit in memory
+
 /** Read every page once and judge every letter on it. */
 export function readPages(doc, { limit = 2000, deadline = Infinity } = {}) {
   const { off, names } = offLayers(doc), fonts = new Map(), out = [];
   const pages = doc.pages();
+  let letters = 0;
   for (let i = 0; i < pages.length && i < limit; i++) {
-    if (Date.now() > deadline) return Object.assign(out, { stopped: i, total: pages.length, layers: names });
+    if (Date.now() > deadline || letters > MAX_LETTERS) return Object.assign(out, { stopped: i, total: pages.length, layers: names });
     const p = new Page(doc, pages[i], { off, fonts }).run();
+    letters += p.glyphs.length;
     p.index = i; p.notes = []; p.redactions = [];
     for (const { d } of annots(doc, pages[i])) {
       const type = doc.resolve(d.get('Subtype'))?.name, flags = doc.num(d.get('F'));
@@ -116,11 +121,13 @@ export function scanPdf(bytes, ctx) {
   let doc;
   try { doc = new Doc(bytes); } catch (e) {
     if (e instanceof Locked) return ctx.cannot('locked');
+    if (e instanceof TooBig) throw e;
     return ctx.cannot('damaged');
   }
   const deadline = Date.now() + (ctx.budget ?? 25000), pages = readPages(doc, { deadline });
   if (!pages.length) return ctx.cannot('damaged');
   if (pages.stopped) ctx.partial(`Only the first ${pages.stopped} of ${pages.total} pages were checked`);
+  for (const p of pages) if (p.truncated) ctx.partial(`Page ${p.index + 1} has too much on it, so only a part was checked`);
 
   const bag = { covered: [], invisible: [], cropped: [], layer: [], pending: [], ocr: 0, unknown: 0 };
   const boxed = [], unsure = [];

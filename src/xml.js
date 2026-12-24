@@ -1,3 +1,5 @@
+import { TooBig, spend } from './inflate.js';
+
 // A small lossless XML tree. Attributes stay as raw text, so an untouched node serialises back byte for byte.
 
 const ENT = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
@@ -10,10 +12,13 @@ export const escapeXml = (s) => s.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>':
 
 const TOKEN = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<![^>]*>|<\/([^\s>]+)\s*>|<([^\s/>]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>|[^<]+/g;
 
+const MAX_NODES = 5e6; // a 500 page book has about 300,000
+
 export const parseXml = (src) => {
   const root = { name: '#root', attrs: '', children: [], parent: null };
-  let cur = root;
+  let cur = root, count = 0;
   for (const m of src.matchAll(TOKEN)) {
+    if (++count > MAX_NODES) throw new TooBig('This file has too many parts');
     if (m[2]) {
       const el = { name: m[2], attrs: m[3], children: [], parent: cur };
       cur.children.push(el);
@@ -27,6 +32,7 @@ export const parseXml = (src) => {
       }
     } else cur.children.push({ text: m[0], parent: cur });
   }
+  spend('nodes', count);
   return root;
 };
 

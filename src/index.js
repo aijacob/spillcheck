@@ -1,7 +1,7 @@
 // spillcheck: what is this file giving away?
 import { indexOf, latin1, startsWith } from './bytes.js';
 import { Zip } from './zip.js';
-import { TooBig } from './inflate.js';
+import { TooBig, limited } from './inflate.js';
 import { Package } from './package.js';
 import { RULES, LEVELS, REASONS } from './rules.js';
 import { imageType, scanImage, cleanImage } from './image.js';
@@ -50,7 +50,7 @@ class Context {
   }
   cannot(reason) { this.blocked = reason; }
   partial(msg) { this.warnings.push(msg); }
-  nested(bytes, where, fn) { const old = this.prefix; this.prefix = old ? `${old}, ${where}` : where; try { fn(bytes, this); } catch { /* one bad picture must not stop the check */ } this.prefix = old; }
+  nested(bytes, where, fn) { const old = this.prefix; this.prefix = old ? `${old}, ${where}` : where; try { fn(bytes, this); } catch (e) { if (e instanceof TooBig) this.partial(`${where} is too large to check`); /* one bad picture must not stop the rest */ } this.prefix = old; }
 }
 
 const SCANNERS = {
@@ -88,6 +88,9 @@ const SCANNERS = {
  * @returns {{status:'clean'|'notes'|'spilling'|'blocked', type:string|null, findings:Array, warnings:string[], reason?:string}}
  */
 export function scan(bytes, opts = {}) {
+  return opts.depth ? check(bytes, opts) : limited(() => check(bytes, opts));
+}
+function check(bytes, opts) {
   const ctx = new Context(opts);
   let type = null;
   try {

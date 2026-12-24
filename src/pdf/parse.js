@@ -1,6 +1,6 @@
 // A small PDF object reader: enough to walk any page tree, survive broken files, and write a clean copy.
 import { latin1, fromLatin1, indexOf, lastIndexOf, startsWith } from '../bytes.js';
-import { inflate } from '../inflate.js';
+import { inflate, TooBig } from '../inflate.js';
 
 const names = new Map();
 export class Name { constructor(n) { this.name = n; } static of(n) { let x = names.get(n); if (!x) names.set(n, x = new Name(n)); return x; } }
@@ -169,7 +169,7 @@ export class Doc {
     try {
       this.loadChain();
       if (!isDict(this.resolve(this.root()?.get('Pages')))) throw new Error('no pages');
-    } catch { this.rebuild(); }
+    } catch (e) { if (e instanceof TooBig) throw e; this.rebuild(); }
     if (this.trailer.get('Encrypt')) throw new Locked('locked');
   }
 
@@ -324,7 +324,7 @@ export class Doc {
           if (i >= 0) { v = new Lexer(s.data, s.offs[i]).obj(); if (v === EOF || v instanceof Op) v = null; }
         }
       } else {
-        try { v = this.readObj(e.off, num); } catch (err) { if (!this.rebuilt) { this.cache.clear(); this.rebuild(); return this.get(num); } }
+        try { v = this.readObj(e.off, num); } catch (err) { if (err instanceof TooBig) throw err; if (!this.rebuilt) { this.cache.clear(); this.rebuild(); return this.get(num); } }
       }
     }
     this.cache.set(num, v);
@@ -404,6 +404,7 @@ function predict(doc, d, p) {
   return out;
 }
 
+const MAX_LIST = 6e7; // LZW and run length data can grow a thousandfold
 function lzw(src, early) {
   const out = [];
   let dict = [], size = 9, buf = 0, cnt = 0, prev = null;
@@ -421,6 +422,7 @@ function lzw(src, early) {
     else if (prev) e = [...prev, prev[0]];
     else break;
     for (const v of e) out.push(v);
+    if (out.length > MAX_LIST) throw new TooBig('This PDF unpacks to too much');
     if (prev && dict.length < 4096) dict.push([...prev, e[0]]);
     prev = e;
     const n = dict.length + early;
@@ -457,6 +459,7 @@ function rl(src) {
     if (n === 128) break;
     if (n < 128) { for (let k = 0; k <= n && i < src.length; k++) out.push(src[i++]); }
     else { const v = src[i++]; for (let k = 0; k < 257 - n; k++) out.push(v); }
+    if (out.length > MAX_LIST) throw new TooBig('This PDF unpacks to too much');
   }
   return Uint8Array.from(out);
 }

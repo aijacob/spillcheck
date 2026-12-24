@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { scan, clean, RULES, LEVELS, EXTENSIONS } from '../src/index.js';
 
@@ -39,12 +39,22 @@ if (!paths.length) { console.log(HELP); process.exit(2); }
 if (![...LEVELS, 'never'].includes(opt.failOn)) die('--fail-on takes spill, trace, note or never');
 for (const k of opt.keep) if (!RULES[k]) die(`There is no finding called "${k}". Run spillcheck --list`);
 
+// File names and recovered text come from other people. Left as they are, control characters can rewrite the
+// terminal, and a line starting with :: is a command in a GitHub build log.
+const plain = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]+/g, ' ');
+const data = (s) => plain(s).replace(/%/g, '%25'), prop = (s) => data(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
+
 const OLD = ['doc', 'xls', 'ppt', 'xlsb', 'odt', 'ods', 'odp'], SKIP = new Set(['node_modules', '.git']);
 const files = [];
 const walk = (p, top) => {
   let s;
   try { s = statSync(p); } catch { die(`No such file: ${p}`); }
-  if (s.isDirectory()) { for (const n of readdirSync(p).sort()) if (!SKIP.has(n)) walk(join(p, n)); }
+  if (s.isDirectory()) {
+    let names;
+    try { names = readdirSync(p).sort(); } catch { if (top) die(`This folder could not be opened: ${p}`); console.error(`Skipped a folder that could not be opened: ${plain(p)}`); return; }
+    // Shortcuts inside a folder are not followed. They can point in a circle, at nothing, or outside the folder.
+    for (const n of names) if (!SKIP.has(n) && !lstatSync(join(p, n)).isSymbolicLink()) walk(join(p, n));
+  }
   else if (top || [...EXTENSIONS, ...OLD].includes(extname(p).slice(1).toLowerCase())) files.push(p);
 };
 for (const p of paths) walk(p, true);
@@ -58,7 +68,9 @@ const freeName = (p) => { let q = p; for (let i = 2; existsSync(q); i++) q = p.r
 const results = [];
 let worst = 99, blocked = 0;
 for (const f of files) {
-  const bytes = new Uint8Array(readFileSync(f)), r = scan(bytes), out = { file: relative('.', f) || f, ...r };
+  let bytes;
+  try { bytes = new Uint8Array(readFileSync(f)); } catch { bytes = null; }
+  const r = bytes ? scan(bytes) : { status: 'blocked', type: null, findings: [], warnings: [], reason: 'unread', message: 'This file could not be opened.' }, out = { file: relative('.', f) || f, ...r };
   if (r.status === 'blocked') blocked++;
   for (const x of r.findings) worst = Math.min(worst, LEVELS.indexOf(x.level));
   if (opt.clean && r.findings.some((x) => x.fix === 'auto')) {
@@ -67,7 +79,7 @@ for (const f of files) {
       const to = freeName(join(opt.out ? resolve(opt.out) : dirname(f), name));
       mkdirSync(dirname(to), { recursive: true });
       writeFileSync(to, c.bytes);
-      out.cleaned = { file: relative('.', to) || to, removed: c.removed, left: c.left.filter((id) => !opt.keep.includes(id)) };
+      out.cleaned = { file: relative('.', to) || to, removed: c.removed, left: c.left.filter((id) => !opt.keep.includes(id)), partial: c.after.warnings.length > 0 };
     } catch (e) { out.cleanError = e.message; }
   }
   for (const x of out.findings) {
@@ -78,29 +90,31 @@ for (const f of files) {
 }
 
 function print(r) {
+  const name = plain(r.file);
   if (r.status === 'blocked') {
-    console.log(`\n${bold(r.file)}  ${red('not checked')}\n  ${r.message}`);
-    if (gh) console.log(`::warning file=${r.file}::spillcheck: ${r.message}`);
+    console.log(`\n${bold(name)}  ${red('not checked')}\n  ${r.message}`);
+    if (gh) console.log(`::warning file=${prop(r.file)}::spillcheck: ${r.message}`);
     return;
   }
-  if (!r.findings.length) { console.log(`\n${bold(r.file)}  nothing hidden found`); for (const w of r.warnings) console.log(`  ${red('!')} ${w}`); return; }
+  const warn = () => { for (const w of r.warnings) console.log(`  ${red('!')} ${plain(w)}`); };
+  if (!r.findings.length) { console.log(`\n${bold(name)}  nothing hidden found${r.warnings.length ? ' in the part that was checked' : ''}`); warn(); return; }
   const spills = r.findings.filter((x) => x.level === 'spill').length;
-  console.log(`\n${bold(r.file)}  ${spills ? red('do not send this yet') : dim('nothing hidden, some details about you')}`);
-  for (const w of r.warnings) console.log(`  ${red('!')} ${w}`);
+  console.log(`\n${bold(name)}  ${spills ? red('do not send this yet') : dim('nothing hidden, some details about you')}`);
+  warn();
   for (const x of r.findings) {
     const rule = RULES[x.id];
     console.log(`\n  ${tone[x.level](rule.title)}${x.count > 1 ? dim(`  ${x.count}`) : ''}  ${dim(x.id)}`);
     if (x.level === 'spill') console.log(dim(`  ${rule.why}`));
     for (const e of x.evidence.slice(0, 5)) {
-      const by = [e.who, e.where, e.note].filter(Boolean).join(', ');
-      console.log(opt.hush ? `    ${by || 'found'}` : `    ${x.level === 'spill' ? mark(` ${e.text} `) : e.text}${by ? dim(`  ${by}`) : ''}`);
+      const by = plain([e.who, e.where, e.note].filter(Boolean).join(', ')), text = plain(e.text);
+      console.log(opt.hush ? `    ${by || 'found'}` : `    ${x.level === 'spill' ? mark(` ${text} `) : text}${by ? dim(`  ${by}`) : ''}`);
     }
     if (x.evidence.length > 5) console.log(dim(`    and ${x.evidence.length - 5} more`));
     if (rule.fix === 'manual' && x.level !== 'note') console.log(`    To fix: ${rule.how}`);
-    if (gh && x.level !== 'note') console.log(`::${x.level === 'spill' ? 'error' : 'notice'} file=${r.file},title=${rule.title}::${rule.why}`);
+    if (gh && x.level !== 'note') console.log(`::${x.level === 'spill' ? 'error' : 'notice'} file=${prop(r.file)},title=${prop(rule.title)}::${data(rule.why)}`);
   }
-  if (r.cleaned) console.log(`\n  Clean copy: ${bold(r.cleaned.file)}${r.cleaned.left.length ? `, still contains ${r.cleaned.left.join(', ')}` : ', checked again, nothing left'}`);
-  if (r.cleanError) console.log(`\n  ${red('No clean copy was made.')} ${r.cleanError}`);
+  if (r.cleaned) console.log(`\n  Clean copy: ${bold(plain(r.cleaned.file))}${r.cleaned.left.length ? `, still contains ${r.cleaned.left.join(', ')}` : r.cleaned.partial ? ', checked again, but not every part could be checked' : ', checked again, nothing left'}`);
+  if (r.cleanError) console.log(`\n  ${red('No clean copy was made.')} ${plain(r.cleanError)}`);
 }
 
 if (opt.json) console.log(JSON.stringify(results, null, 2));

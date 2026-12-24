@@ -28,6 +28,7 @@ export class Page {
     this.fonts = opts.fonts ?? new Map();
     this.off = opts.off ?? new Set();
     this.maxOps = opts.maxOps ?? 3e6;
+    this.maxGlyphs = opts.maxGlyphs ?? 1e6;
     this.streams = new Map(); // key -> decoded bytes, needed when we rewrite
     const nums = (x) => { const a = doc.array(x); if (!a || a.length < 4) return null; const v = a.map((n) => doc.num(n)); return [Math.min(v[0], v[2]), Math.min(v[1], v[3]), Math.max(v[0], v[2]), Math.max(v[1], v[3])]; };
     this.media = nums(page.MediaBox) ?? [0, 0, 612, 792];
@@ -154,10 +155,12 @@ export class Page {
       const base = [s.size * s.th, 0, 0, s.size, 0, s.ts];
       let gi = 0, item = -1;
       for (const it of items) {
+        if (this.glyphs.length > this.maxGlyphs) { this.truncated = true; return; }
         item++;
         if (typeof it === 'number') { tm = mul([1, 0, 0, 1, (-it / 1000) * s.size * s.th, 0], tm); continue; }
         if (!(it instanceof PStr)) continue;
         for (const g of f.decode(it.value)) {
+          if (this.glyphs.length > this.maxGlyphs) { this.truncated = true; return; }
           const trm = mul(mul(base, tm), s.m), b = quad(trm, 0, 0, Math.max(g.w, 0.02), 0.68);
           this.glyphs.push({
             ch: g.ch, code: g.code, len: g.len, w: g.w, x0: b[0], y0: b[1], x1: b[2], y1: b[3],
@@ -175,7 +178,7 @@ export class Page {
       if (v === EOF) break;
       if (!(v instanceof Op)) { if (start < 0) start = at; if (args.length < 64) args.push(v); continue; }
       if (start < 0) start = at;
-      if (++this.ops > this.maxOps) { this.truncated = true; return; }
+      if (this.truncated || ++this.ops > this.maxOps) { this.truncated = true; return; }
       switch (v.op) {
         case 'q': stack.push({ ...s }); break;
         case 'Q': if (stack.length) s = stack.pop(); break;
