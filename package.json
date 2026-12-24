@@ -1,6 +1,6 @@
 {
   "name": "spillcheck",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "See what your file is secretly giving away before you send it: tracked changes, hidden sheets, text under black boxes, photo locations. Then make a clean copy. Runs on your device.",
   "type": "module",
   "bin": {

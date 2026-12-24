@@ -29,6 +29,23 @@ jobs:
       - run: npm run build
       - name: The published page matches the source
         run: git diff --exit-code docs/index.html
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Files with hidden content must fail
+        id: leaky
+        continue-on-error: true
+        uses: ./
+        with:
+          path: samples
+      - run: test "${{ steps.leaky.outcome }}" = failure
+      - run: node bin/spillcheck.js samples --clean --out ready --hush --fail-on never
+      - name: Their clean copies must pass
+        uses: ./
+        with:
+          path: ready
+          fail-on: note
   browser:
     runs-on: ubuntu-latest
     steps:

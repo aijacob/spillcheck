@@ -38,7 +38,7 @@ Give it a Word, Excel, PowerPoint or PDF file, a photo, a video or a zip. It sho
 **In a terminal:**
 
 ```bash
-npx github:aijacob/spillcheck contract.docx
+npx spillcheck contract.docx
 ```
 
 ## Why this exists
@@ -66,8 +66,8 @@ It took one hidden sheet. Your quote, CV or contract can carry the same kind of 
 Needs Node 20.12 or newer. There is nothing else to install.
 
 ```bash
-npx github:aijacob/spillcheck contract.docx          # check one file
-npx github:aijacob/spillcheck ./outbox --clean       # check a folder and write clean copies
+npx spillcheck contract.docx          # check one file
+npx spillcheck ./outbox --clean       # check a folder and write clean copies
 ```
 
 | Option | What it does |
@@ -85,7 +85,7 @@ It exits with 0 when nothing is hidden, 1 when something is, and 2 when a file c
 <summary>Use it from JavaScript</summary>
 
 ```bash
-npm install github:aijacob/spillcheck
+npm install spillcheck
 ```
 
 ```js
@@ -109,7 +109,7 @@ Stops a pull request that adds a leaky document. The recovered text stays out of
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: aijacob/spillcheck@v1.0.0
+- uses: aijacob/spillcheck@v1.0.1
   with:
     path: docs public
 ```
@@ -118,7 +118,7 @@ Or run it before every commit with [pre-commit](https://pre-commit.com):
 
 ```yaml
 - repo: https://github.com/aijacob/spillcheck
-  rev: v1.0.0
+  rev: v1.0.1
   hooks:
     - id: spillcheck
 ```

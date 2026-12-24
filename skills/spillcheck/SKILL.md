@@ -10,7 +10,7 @@ Finds what a file gives away without showing it: tracked changes, comments, hidd
 ## Check
 
 ```bash
-npx github:aijacob/spillcheck <file or folder> --json
+npx --yes spillcheck <file or folder> --json
 ```
 
 Each result has a `status`:
@@ -25,7 +25,7 @@ Each result has a `status`:
 ## Clean
 
 ```bash
-npx github:aijacob/spillcheck <file> --clean
+npx --yes spillcheck <file> --clean
 ```
 
 This writes `<name>-clean.<ext>` next to the original, checks the copy again, and never changes the original. Use `--keep comments,author` to leave some findings in. Run `--list` for all ids.
