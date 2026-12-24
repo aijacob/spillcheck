@@ -179,7 +179,7 @@ No. Content Credentials and AI labels stay in place on purpose. This is a privac
 
 ## How it was tested
 
-60 tests run on every push, on Linux, macOS and Windows. A browser test clicks through the page with real files. The engine was also run over public collections of real and deliberately broken files:
+60 tests run on every push, on Linux and Windows, and by hand on a Mac. A browser test clicks through the page with real files. The engine was also run over public collections of real and deliberately broken files:
 
 | Collection | Files | Result |
 | --- | --- | --- |
