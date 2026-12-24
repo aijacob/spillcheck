@@ -1,0 +1,29 @@
+name: spillcheck hidden data check
+description: Stop documents with tracked changes, hidden sheets, fake redactions or photo locations from being published.
+author: Athul Iyju Jacob
+branding:
+  icon: eye
+  color: red
+inputs:
+  path:
+    description: Files or folders to check, separated by spaces
+    default: .
+  fail-on:
+    description: "Fail at this level: spill, trace, note or never"
+    default: spill
+  show-text:
+    description: Print the recovered text in the log. Anyone who can read the log can read it, so this is off by default
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SPILL_PATH: ${{ inputs.path }}
+        SPILL_FAIL: ${{ inputs.fail-on }}
+        SPILL_SHOW: ${{ inputs.show-text }}
+      run: |
+        args=(--fail-on "$SPILL_FAIL")
+        if [ "$SPILL_SHOW" != "true" ]; then args+=(--hush); fi
+        read -r -a paths <<< "$SPILL_PATH"
+        node "$GITHUB_ACTION_PATH/bin/spillcheck.js" "${paths[@]}" "${args[@]}"

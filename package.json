@@ -1,0 +1,21 @@
+{
+  "name": "spillcheck",
+  "version": "1.0.0",
+  "description": "See what your file is secretly giving away before you send it: tracked changes, hidden sheets, text under black boxes, photo locations. Then make a clean copy. Runs on your device.",
+  "type": "module",
+  "bin": { "spillcheck": "bin/spillcheck.js" },
+  "exports": { ".": "./src/index.js" },
+  "files": ["src", "bin", "skills", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test test/cli.test.js test/media.test.js test/office.test.js test/pdf.test.js test/samples.test.js",
+    "build": "node scripts/build.js"
+  },
+  "engines": { "node": ">=20.12" },
+  "keywords": ["metadata", "privacy", "redaction", "pdf", "docx", "xlsx", "pptx", "exif", "tracked-changes", "hidden-data", "metadata-remover", "document-security", "gdpr", "cli", "github-action"],
+  "author": "Athul Iyju Jacob <aijacob@oldport.ae> (https://athuliyjujacob.com)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/aijacob/spillcheck.git" },
+  "bugs": "https://github.com/aijacob/spillcheck/issues",
+  "homepage": "https://aijacob.github.io/spillcheck/",
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

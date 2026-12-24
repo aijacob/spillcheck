@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--CSP-->
+<title>spillcheck: see what your file is giving away</title>
+<meta name="description" content="Find tracked changes, hidden sheets, text under black boxes, photo locations and names inside your files before you send them. Free, open source, and nothing leaves your device.">
+<meta property="og:title" content="spillcheck">
+<meta property="og:description" content="See what your file is secretly giving away before you send it. Nothing leaves your device.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aijacob.github.io/spillcheck/">
+<meta property="og:image" content="https://aijacob.github.io/spillcheck/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://aijacob.github.io/spillcheck/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fff'/%3E%3Cg fill='none' stroke='%23c8102e' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M4 11q3-6 6 0t6 0 6 0 6 0'/%3E%3Cpath d='M19 14v5M19 25.500v.01'/%3E%3C/g%3E%3C/svg%3E">
+<!--STYLE-->
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#start" aria-label="spillcheck, back to start"><span aria-hidden="true">spillcheck</span>
+    <svg viewBox="0 0 70 26" aria-hidden="true"><path d="M2 6q4-6 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0"/><path class="drip" d="M46 8v7"/><path class="drip" d="M46 22.500v.01"/></svg>
+  </a>
+  <nav>
+    <a href="#checks">What it finds</a>
+    <button type="button" class="plain" id="save-page">Save this page for offline use</button>
+    <a href="https://github.com/aijacob/spillcheck">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section id="start" class="start">
+    <div class="pitch">
+      <h1>See what your file says behind your back.</h1>
+      <p class="lead">Deleted wording, hidden sheets, text under black boxes, the place a photo was taken. Check before you send, then download a clean copy.</p>
+      <div class="drop" id="drop">
+        <input type="file" id="pick" multiple class="sr" aria-describedby="types">
+        <label for="pick" class="button">Choose files</label>
+        <span class="or">or drop them anywhere on this page</span>
+        <p id="types">Word, Excel, PowerPoint, PDF, photos, videos and zip files. They are checked on this device and never uploaded. Turn off your internet and it still works.</p>
+      </div>
+      <div class="samples">
+        <h2>No file at hand? Try one of these</h2>
+        <ul id="samples"></ul>
+      </div>
+    </div>
+
+    <figure class="demo" id="demo">
+      <div class="paper letter" aria-hidden="true">
+        <p class="from">Old Port Solutions</p>
+        <p>Dear <button tabindex="-1" class="bar">Tomas Reyes</button>,</p>
+        <p>We are pleased to offer you the role of Senior Designer. Your yearly salary will be <button tabindex="-1" class="bar">AED 312,000</button>, paid monthly.</p>
+        <p>This matches the package of <button tabindex="-1" class="bar">Dana Whitfield</button> in the same team.</p>
+        <p>Reason for the opening: <button tabindex="-1" class="bar">previous designer let go after the audit</button>.</p>
+        <p>Kind regards,<br>Maya Lindqvist</p>
+      </div>
+      <figcaption>Black boxes in a PDF are often only painted on top. The words are still there for anyone who selects them.</figcaption>
+    </figure>
+  </section>
+
+  <section id="result" class="result" hidden aria-live="polite"></section>
+
+  <section id="checks" class="about">
+    <h2>What it finds</h2>
+    <dl id="kinds"></dl>
+  </section>
+
+  <section class="about two">
+    <div>
+      <h2>What it cannot do</h2>
+      <ul class="prose">
+        <li>It finds hidden things. It does not judge what is written in plain sight, so read your file too.</li>
+        <li>It cannot open files with a password, or old formats such as .doc and .xls. It says so instead of calling them safe.</li>
+        <li>It reads text and scans, but it cannot tell what a photo shows. A name badge in the background is yours to spot.</li>
+        <li>It leaves Content Credentials and AI labels in place, on purpose.</li>
+        <li>For court filings or medical records, have a second person check the clean copy.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Use it in a script</h2>
+      <p>Check a file or a whole folder from the command line. It exits with an error when something is hidden, so it can stop a build or an upload.</p>
+      <pre><code>npx github:aijacob/spillcheck contract.docx
+npx github:aijacob/spillcheck ./outbox --clean</code></pre>
+      <p>There is a GitHub Action, a pre-commit hook and a skill for coding agents in the <a href="https://github.com/aijacob/spillcheck">repository</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Free and open source under the MIT licence. Made by <a href="https://athuliyjujacob.com">Athul Iyju Jacob</a>.</p>
+</footer>
+<div class="veil" id="veil" hidden><p>Drop to check</p></div>
+<!--SCRIPTS-->
+</body>
+</html>

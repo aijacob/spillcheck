@@ -1,0 +1,6 @@
+- id: spillcheck
+  name: spillcheck
+  description: Block documents and photos that carry hidden content
+  entry: spillcheck --hush
+  language: node
+  files: \.(docx|docm|xlsx|xlsm|pptx|pptm|pdf|jpe?g|png|webp|heic|mp4|mov|zip)$
