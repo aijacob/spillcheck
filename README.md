@@ -109,7 +109,7 @@ Stops a pull request that adds a leaky document. The recovered text stays out of
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: aijacob/spillcheck@v1.0.2
+- uses: aijacob/spillcheck@v1.0.3
   with:
     path: docs public
 ```
@@ -118,7 +118,7 @@ Or run it before every commit with [pre-commit](https://pre-commit.com):
 
 ```yaml
 - repo: https://github.com/aijacob/spillcheck
-  rev: v1.0.2
+  rev: v1.0.3
   hooks:
     - id: spillcheck
 ```

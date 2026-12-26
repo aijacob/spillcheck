@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- A damaged Word, Excel or PowerPoint file of about 1 KB could freeze spillcheck, on the command line and in the web page. Broken files are now read once and quickly, whatever is wrong with them.
+
 ## 1.0.2
 
 Safer with files from strangers.
