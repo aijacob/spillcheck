@@ -14,7 +14,8 @@
     "bin",
     "skills",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "test": "node --test test/cli.test.js test/hostile.test.js test/media.test.js test/office.test.js test/pdf.test.js test/samples.test.js",
@@ -54,7 +55,7 @@
     "offline"
   ],
   "author": "Athul Iyju Jacob <aijacob@oldport.ae> (https://athuliyjujacob.com)",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aijacob/spillcheck.git"

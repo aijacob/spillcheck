@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/aijacob/spillcheck/actions/workflows/ci.yml"><img src="https://github.com/aijacob/spillcheck/actions/workflows/ci.yml/badge.svg?branch=main" alt="Test status"></a>
   <a href="https://github.com/aijacob/spillcheck/releases/latest"><img src="https://img.shields.io/github/v/release/aijacob/spillcheck?color=17202b" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17202b" alt="MIT licence"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-17202b" alt="Apache 2.0 licence"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/runtime_dependencies-0-17202b" alt="No runtime dependencies"></a>
 </p>
 
@@ -215,4 +215,10 @@ If spillcheck saved you from sending something, a star helps other people find i
 
 ## Licence
 
-[MIT](LICENSE). Made by [Athul Iyju Jacob](https://athuliyjujacob.com). The fonts are Schibsted Grotesk and Source Serif 4, both under the SIL Open Font License.
+[Apache 2.0](LICENSE). Made by [Athul Iyju Jacob](https://athuliyjujacob.com). The fonts are Schibsted Grotesk and Source Serif 4, both under the SIL Open Font License.
+
+**Using spillcheck in your own project?** If you share it or something built on it, keep the [NOTICE](https://github.com/aijacob/spillcheck/blob/main/NOTICE) file with it, as the licence asks. A visible credit is optional and always welcome:
+
+```md
+[![Made with spillcheck](https://img.shields.io/badge/made_with-spillcheck-17202b)](https://github.com/aijacob/spillcheck)
+```

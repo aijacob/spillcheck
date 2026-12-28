@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The licence is now Apache 2.0 instead of MIT, with a NOTICE file that credits Athul Iyju Jacob. Versions already released stay under MIT.
+
 ## 1.0.3
 
 A damaged or hostile file can no longer freeze the check.
